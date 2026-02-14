@@ -20,7 +20,7 @@ Check and install dependencies:
 # Check tesseract
 which tesseract || brew install tesseract
 
-# Check Python packages
+# Check Python packages (Note: prefer `uv pip install` if using uv-managed Python)
 python3 -c "from PIL import Image; import pytesseract" 2>/dev/null || \
   pip3 install Pillow pytesseract --break-system-packages
 
