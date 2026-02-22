@@ -24,7 +24,7 @@ Main context (parse request, clarify params)
   └─ Task(subagent_type: media, prompt: "[specific operation]...")
 ```
 
-For batch operations, spawn parallel media agents (one per file).
+> **Execution routing**: Single/few images → delegate to `media` agent. Batch (3+ images) → **main context** uses `Bash` with a loop (Tesseract requires shell execution, sandbox blocks subprocess). `sandbox_execute` can only assist with file inventory and result aggregation of already-extracted text.
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ brew install tesseract-lang
 
 ## Core Workflow
 
-> **Sandbox acceleration**: When processing 3+ images in batch, run all Tesseract OCR calls inside a single `sandbox_execute` call, returning structured text results instead of raw outputs, to save context tokens before analysis.
+> **Sandbox limitation**: Tesseract OCR requires shell execution (subprocess), which sandbox blocks. For batch OCR, use `Bash` with a loop. Sandbox can only assist with post-OCR tasks: reading already-extracted text files from `~/Claude/` and aggregating results.
 
 ### Quick Text Extraction
 For simple "read all text" requests:
@@ -123,7 +123,7 @@ Mode: DAG
 
 Batch operations benefit from `sandbox_execute`:
 
-- **Batch image OCR**: Process multiple images in one sandbox call, returning structured text results instead of raw Tesseract output
+- **Batch result aggregation**: After running Tesseract via Bash, use sandbox to read and aggregate text results from `~/Claude/` — NOT for running Tesseract itself (subprocess blocked)
 - Saves context tokens when handling 3+ images simultaneously
 
 Principle: **Deterministic batch work → sandbox; reasoning/presentation → LLM.**
