@@ -6,12 +6,25 @@ description: >-
   "locate text position", "文字辨識", "圖片文字擷取", "OCR 辨識",
   "找圖片中的文字", mentions OCR or text extraction from images,
   or discusses finding/locating specific text within screenshots or photos.
-version: 0.1.0
+version: 0.2.0
+tools: Bash, Read, Write, sandbox_execute
 ---
 
 # OCR — Image Text Extraction & Location
 
 Extract text from images with high accuracy using Tesseract OCR. Supports text extraction, position detection (bounding boxes), and targeted search for specific strings.
+
+## Agent Delegation
+
+All image OCR processing delegates to the `media` agent (Haiku, maxTurns=10).
+Main context handles user interaction and parameter clarification only.
+
+```
+Main context (parse request, clarify params)
+  └─ Task(subagent_type: media, prompt: "[specific operation]...")
+```
+
+For batch operations, spawn parallel media agents (one per file).
 
 ## Prerequisites
 
@@ -29,6 +42,8 @@ brew install tesseract-lang
 ```
 
 ## Core Workflow
+
+> **Sandbox acceleration**: When processing 3+ images in batch, run all Tesseract OCR calls inside a single `sandbox_execute` call, returning structured text results instead of raw outputs, to save context tokens before analysis.
 
 ### Quick Text Extraction
 For simple "read all text" requests:
@@ -103,6 +118,15 @@ Mode: DAG
 - Agent 2: OCR bottom half of image
 - Agent 3: Merge results and deduplicate
 ```
+
+## Sandbox Optimization
+
+Batch operations benefit from `sandbox_execute`:
+
+- **Batch image OCR**: Process multiple images in one sandbox call, returning structured text results instead of raw Tesseract output
+- Saves context tokens when handling 3+ images simultaneously
+
+Principle: **Deterministic batch work → sandbox; reasoning/presentation → LLM.**
 
 ## Continuous Improvement
 
