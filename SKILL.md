@@ -24,7 +24,7 @@ Main context (parse request, clarify params)
   └─ Task(subagent_type: media, prompt: "[specific operation]...")
 ```
 
-> **Execution routing**: Single/few images → delegate to `media` agent. Batch (3+ images) → **main context** uses `Bash` with a loop (Tesseract requires shell execution, sandbox blocks subprocess). `sandbox_execute` can only assist with file inventory and result aggregation of already-extracted text.
+> **Execution routing**: Single/few images → delegate to `media` agent. Batch (3+ images) → **main context** uses `sandbox_execute` (Tesseract can be called via `subprocess` within sandbox). For very simple cases or when sandbox is unavailable, fall back to `Bash` with a loop.
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ brew install tesseract-lang
 
 ## Core Workflow
 
-> **Sandbox limitation**: Tesseract OCR requires shell execution (subprocess), which sandbox blocks. For batch OCR, use `Bash` with a loop. Sandbox can only assist with post-OCR tasks: reading already-extracted text files from `~/Claude/` and aggregating results.
+> **Sandbox acceleration**: Batch OCR operations run efficiently in `sandbox_execute` — Tesseract can be called via `subprocess` within sandbox. For 3+ images, sandbox batches all OCR calls in a single execution.
 
 ### Quick Text Extraction
 For simple "read all text" requests:
@@ -123,8 +123,8 @@ Mode: DAG
 
 Batch operations benefit from `sandbox_execute`:
 
-- **Batch result aggregation**: After running Tesseract via Bash, use sandbox to read and aggregate text results from `~/Claude/` — NOT for running Tesseract itself (subprocess blocked)
-- Saves context tokens when handling 3+ images simultaneously
+- **Batch OCR execution**: Run Tesseract via `subprocess` inside sandbox to process 3+ images in a single call — saves context tokens and eliminates per-image tool calls
+- **Result aggregation**: Sandbox reads and aggregates extracted text from `~/Claude/` for downstream processing
 
 Principle: **Deterministic batch work → sandbox; reasoning/presentation → LLM.**
 
