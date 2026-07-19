@@ -7,7 +7,7 @@ Extract text from images with high accuracy using Tesseract OCR. Supports text e
 ```bash
 # Check and install dependencies
 which tesseract || brew install tesseract
-python3 -c "from PIL import Image; import pytesseract" 2>/dev/null || \
+~/.local/bin/python3 -c "from PIL import Image; import pytesseract" 2>/dev/null || \
   pip3 install Pillow pytesseract --break-system-packages
 
 # For CJK (Chinese/Japanese/Korean) support

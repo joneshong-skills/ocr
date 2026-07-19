@@ -1,11 +1,6 @@
 ---
 name: ocr
-description: >-
-  This skill should be used when the user asks to "extract text from image",
-  "OCR this screenshot", "find text in picture", "read text from image",
-  "locate text position", "文字辨識", "圖片文字擷取", "OCR 辨識",
-  "找圖片中的文字", mentions OCR or text extraction from images,
-  or discusses finding/locating specific text within screenshots or photos.
+description: "text, ocr, image, extract, screenshot, find, picture, 文字辨識, 圖片文字擷取, OCR 辨識, 找圖片中的文字"
 version: 0.2.0
 tools: Bash, Read, Write, sandbox_execute
 ---
@@ -34,7 +29,7 @@ Check and install dependencies:
 which tesseract || brew install tesseract
 
 # Check Python packages (Note: prefer `uv pip install` if using uv-managed Python)
-python3 -c "from PIL import Image; import pytesseract" 2>/dev/null || \
+~/.local/bin/python3 -c "from PIL import Image; import pytesseract" 2>/dev/null || \
   pip3 install Pillow pytesseract --break-system-packages
 
 # For Chinese/Japanese/Korean support
@@ -124,7 +119,7 @@ Mode: DAG
 Batch operations benefit from `sandbox_execute`:
 
 - **Batch OCR execution**: Run Tesseract via `subprocess` inside sandbox to process 3+ images in a single call — saves context tokens and eliminates per-image tool calls
-- **Result aggregation**: Sandbox reads and aggregates extracted text from `~/Claude/` for downstream processing
+- **Result aggregation**: Sandbox reads and aggregates extracted text from `~/workshop/outputs/` for downstream processing
 
 Principle: **Deterministic batch work → sandbox; reasoning/presentation → LLM.**
 

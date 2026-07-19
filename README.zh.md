@@ -9,7 +9,7 @@
 ```bash
 # 檢查並安裝依賴
 which tesseract || brew install tesseract
-python3 -c "from PIL import Image; import pytesseract" 2>/dev/null ||   pip3 install Pillow pytesseract --break-system-packages
+~/.local/bin/python3 -c "from PIL import Image; import pytesseract" 2>/dev/null ||   pip3 install Pillow pytesseract --break-system-packages
 
 # CJK（中文/日文/韓文）支援
 brew install tesseract-lang
