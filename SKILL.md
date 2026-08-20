@@ -119,7 +119,7 @@ Mode: DAG
 Batch operations benefit from `sandbox_execute`:
 
 - **Batch OCR execution**: Run Tesseract via `subprocess` inside sandbox to process 3+ images in a single call — saves context tokens and eliminates per-image tool calls
-- **Result aggregation**: Sandbox reads and aggregates extracted text from `~/workshop/outputs/` for downstream processing
+- **Result aggregation**: Sandbox reads and aggregates extracted text from `~/.claude/outputs/` for downstream processing
 
 Principle: **Deterministic batch work → sandbox; reasoning/presentation → LLM.**
 
