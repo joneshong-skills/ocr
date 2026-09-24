@@ -11,15 +11,15 @@ Extract text from images with high accuracy using Tesseract OCR. Supports text e
 
 ## Agent Delegation
 
-All image OCR processing delegates to the `media` agent (Haiku, maxTurns=10).
-Main context handles user interaction and parameter clarification only.
+Plain reading of one or a few images: `Read` them directly. Tesseract work (positions, bulk extraction) on one or a few images → `media` agent (Haiku, maxTurns=10); 3+ images → main context via `sandbox_execute` (see Execution routing below).
+Main context also handles user interaction and parameter clarification.
 
 ```
 Main context (parse request, clarify params)
   └─ Task(subagent_type: media, prompt: "[specific operation]...")
 ```
 
-> **Execution routing**: Single/few images → delegate to `media` agent. Batch (3+ images) → **main context** uses `sandbox_execute` (Tesseract can be called via `subprocess` within sandbox). For very simple cases or when sandbox is unavailable, fall back to `Bash` with a loop.
+> **Execution routing**: Single/few images needing Tesseract → delegate to `media` agent. Batch (3+ images) → **main context** uses `sandbox_execute` (Tesseract can be called via `subprocess` within sandbox). For very simple cases or when sandbox is unavailable, fall back to `Bash` with a loop.
 
 ## Prerequisites
 
@@ -41,7 +41,8 @@ brew install tesseract-lang
 > **Sandbox acceleration**: Batch OCR operations run efficiently in `sandbox_execute` — Tesseract can be called via `subprocess` within sandbox. For 3+ images, sandbox batches all OCR calls in a single execution.
 
 ### Quick Text Extraction
-For simple "read all text" requests:
+To read the text in one or a few images, view them directly with `Read` — no OCR pass needed.
+Use pytesseract when text must be extracted in bulk across many images, or when you need positions (next section):
 ```python
 import pytesseract
 from PIL import Image
@@ -103,23 +104,12 @@ After finding matches, verify by:
 2. Confirm target text is no longer detected
 3. Report pass/fail
 
-## Parallel Processing with /team-tasks
-
-For batch OCR of multiple images or large images with many regions:
-```
-/team-tasks
-Mode: DAG
-- Agent 1: OCR top half of image
-- Agent 2: OCR bottom half of image
-- Agent 3: Merge results and deduplicate
-```
-
 ## Sandbox Optimization
 
 Batch operations benefit from `sandbox_execute`:
 
 - **Batch OCR execution**: Run Tesseract via `subprocess` inside sandbox to process 3+ images in a single call — saves context tokens and eliminates per-image tool calls
-- **Result aggregation**: Sandbox reads and aggregates extracted text from `~/.claude/outputs/` for downstream processing
+- **Result aggregation**: write per-image text to `~/workshop/outputs/ocr/` (`mkdir -p` first) and aggregate it in the same sandbox call
 
 Principle: **Deterministic batch work → sandbox; reasoning/presentation → LLM.**
 
